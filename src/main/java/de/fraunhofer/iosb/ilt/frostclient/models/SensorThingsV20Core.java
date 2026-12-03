@@ -894,6 +894,43 @@ public class SensorThingsV20Core implements DataModel {
         }
     }
 
+    public static UnitBuilder buildUnit() {
+        return new UnitBuilder();
+    }
+
+    public static class UnitBuilder {
+
+        private final UnitOfMeasurement uom;
+
+        public UnitBuilder() {
+            uom = new UnitOfMeasurement();
+        }
+
+        public UnitBuilder setCode(String code) {
+            uom.setCode(code);
+            return this;
+        }
+
+        public UnitBuilder setHref(String href) {
+            uom.setHref(href);
+            return this;
+        }
+
+        public UnitBuilder setLabel(String label) {
+            uom.setLabel(label);
+            return this;
+        }
+
+        public UnitBuilder setSymbol(String symbol) {
+            uom.setSymbol(symbol);
+            return this;
+        }
+
+        public UnitOfMeasurement build() {
+            return uom;
+        }
+    }
+
     @Deprecated
     public Entity newThing() {
         return new Entity(etThing);

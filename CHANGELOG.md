@@ -3,6 +3,8 @@
 ## Version 2.42-SNAPSHOT
 
 **Updates**
+* Added builder for SweCommon UnitOfMeasurement.
+* Allow passing null to addNavigationEntity.
 
 
 ## Version 2.41
