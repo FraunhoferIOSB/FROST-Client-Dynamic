@@ -308,6 +308,9 @@ public class Entity implements ComplexValue<Entity> {
     }
 
     public Entity addNavigationEntity(NavigationPropertyEntitySet navProperty, Entity linkedEntity) {
+        if (linkedEntity == null) {
+            return this;
+        }
         EntitySet entitySet = getProperty(navProperty);
         if (entitySet == null) {
             entitySet = new EntitySet(this, navProperty);
