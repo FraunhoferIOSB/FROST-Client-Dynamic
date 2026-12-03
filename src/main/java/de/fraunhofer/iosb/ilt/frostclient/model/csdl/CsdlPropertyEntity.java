@@ -106,6 +106,8 @@ public class CsdlPropertyEntity extends CsdlProperty {
             final PropertyType oldType = existingProp.getType();
             if (oldType.equals(newType)) {
                 LOGGER.debug("      EntityType {} already has property {}", entityType, name);
+            } else if (!existingProp.isKeyPart()) {
+                LOGGER.debug("      Not replacing {}/{} from {} to {}", entityType, existingProp, oldType, newType);
             } else {
                 existingProp.setType(newType);
                 LOGGER.info("      Replaced type of {}/{} from {} to {}", entityType, existingProp, oldType, newType);
