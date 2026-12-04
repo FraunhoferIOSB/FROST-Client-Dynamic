@@ -3,6 +3,10 @@
 ## Version 2.42-SNAPSHOT
 
 **Updates**
+* Added STA V2.0 JsonArray support, including classes for the CreateObservations action.
+* Bumped Dependencies.
+* Support CSDL Actions and tolerate unknown schema item kinds.
+* Fixed CSDL Model overriding non-id property types.
 * Added builder for SweCommon UnitOfMeasurement.
 * Allow passing null to addNavigationEntity.
 
