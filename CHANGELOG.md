@@ -1,6 +1,6 @@
 # Changelog
 
-## Version 2.42-SNAPSHOT
+## Version 2.42
 
 **Updates**
 * Added STA V2.0 JsonArray support, including classes for the CreateObservations action.
