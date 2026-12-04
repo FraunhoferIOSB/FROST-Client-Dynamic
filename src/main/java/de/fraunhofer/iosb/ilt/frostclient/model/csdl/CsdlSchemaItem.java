@@ -99,7 +99,9 @@ public interface CsdlSchemaItem {
                 case "":
                     return TypeFactory.createDefaultInstance().constructSpecializedType(baseType, CsdlPropertyEntity.class);
                 default:
-                    throw new IllegalArgumentException("Unknown $kind: " + id);
+                    // An unknown kind of schema item; parse it into a CsdlItemUnknown so
+                    // it does not break parsing of the metadata document.
+                    return TypeFactory.createDefaultInstance().constructSpecializedType(baseType, CsdlItemUnknown.class);
             }
         }
 

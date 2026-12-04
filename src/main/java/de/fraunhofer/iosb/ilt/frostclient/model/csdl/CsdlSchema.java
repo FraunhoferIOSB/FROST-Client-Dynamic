@@ -84,7 +84,8 @@ public class CsdlSchema {
     }
 
     @JsonAnySetter
-    public void addSchemaItem(String name, CsdlSchemaItem schemaItem) {
+    public void addSchemaItem(String name, CsdlSchemaItemValue value) {
+        final CsdlSchemaItem schemaItem = value.getItem();
         schemaItem.setDocument(document);
         schemaItem.setSchema(this);
         schemaItems.put(name, schemaItem);

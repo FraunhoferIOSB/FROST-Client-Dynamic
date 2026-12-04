@@ -34,10 +34,15 @@ import java.io.Writer;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CsdlItemEntityContainer extends CsdlSchemaItemAbstract {
 
     public static final String NAME_KIND_ENTITYCONTAINER = "EntityContainer";
+    public static final String NAME_KIND_ACTIONIMPORT = "ActionImport";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(CsdlItemEntityContainer.class.getName());
 
     @JsonAnyGetter
     @JsonAnySetter
@@ -84,6 +89,14 @@ public class CsdlItemEntityContainer extends CsdlSchemaItemAbstract {
         @JsonProperty("$NavigationPropertyBinding")
         public Map<String, String> navPropBinding = new HashMap<>();
 
+        @JsonProperty("$Kind")
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public String kind;
+
+        @JsonProperty("$Action")
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public String action;
+
         public ContainerItem fillFrom(String nameSpace, EntityType et) {
             collection = true;
             type = ModelRegistry.fullName(et.getNamespace(), et.getName());
@@ -94,12 +107,21 @@ public class CsdlItemEntityContainer extends CsdlSchemaItemAbstract {
         }
 
         public void applyTo(ModelRegistry mr, String name) {
+            if (type == null) {
+                // Not an entity set, for example an action import; nothing to apply.
+                LOGGER.debug("Skipping container item {} that is not an entity set.", name);
+                return;
+            }
             EntityType entityType = mr.getEntityTypeForName(type);
             entityType.setMainContainer(name);
             mr.registerEntityContainer(name, entityType);
         }
 
         public void writeXml(String name, Writer writer) throws IOException {
+            if (NAME_KIND_ACTIONIMPORT.equals(kind)) {
+                writer.write("<ActionImport Name=\"" + name + "\" Action=\"" + action + "\" />");
+                return;
+            }
             writer.write("<EntitySet Name=\"" + name + "\" EntityType=\"" + type + "\">");
             for (Map.Entry<String, String> entry : navPropBinding.entrySet()) {
                 writer.write("<NavigationPropertyBinding Path=\"" + entry.getKey() + "\" Target=\"" + entry.getValue() + "\" />");
