@@ -29,6 +29,7 @@ import de.fraunhofer.iosb.ilt.configurable.editor.EditorPassword;
 import de.fraunhofer.iosb.ilt.configurable.editor.EditorString;
 import de.fraunhofer.iosb.ilt.frostclient.SensorThingsService;
 import de.fraunhofer.iosb.ilt.frostclient.utils.ServerInfo;
+import de.fraunhofer.iosb.ilt.frostclient.utils.StringHelper;
 import de.fraunhofer.iosb.ilt.settings.ConfigDefaults;
 import de.fraunhofer.iosb.ilt.settings.annotation.DefaultValue;
 import de.fraunhofer.iosb.ilt.settings.annotation.DefaultValueBoolean;
@@ -38,19 +39,23 @@ import java.security.KeyManagementException;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.X509Certificate;
+import java.util.Base64;
+import org.apache.http.HttpRequest;
+import org.apache.http.HttpRequestInterceptor;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.client.CredentialsProvider;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
 import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.protocol.HttpContext;
 import org.apache.http.ssl.SSLContextBuilder;
 import org.slf4j.LoggerFactory;
 
 /**
  * Authentication using HTTP Basic Auth.
  */
-public class AuthBasic implements AnnotatedConfigurable<Void, Void>, AuthMethod, ConfigDefaults {
+public class AuthBasic implements AnnotatedConfigurable<Void, Void>, AuthMethod, ConfigDefaults, HttpRequestInterceptor {
 
     /**
      * The logger for this class.
@@ -83,6 +88,8 @@ public class AuthBasic implements AnnotatedConfigurable<Void, Void>, AuthMethod,
     @EditorBoolean.EdOptsBool()
     private boolean ignoreSslErrors;
 
+    private String authHeader;
+
     @Override
     public void setAuth(SensorThingsService service) {
         AuthSettings authSettings = service.getSettings().getAuthSettings();
@@ -102,7 +109,8 @@ public class AuthBasic implements AnnotatedConfigurable<Void, Void>, AuthMethod,
                     new UsernamePasswordCredentials(username, password));
 
             HttpClientBuilder clientBuilder = service.getClientBuilder()
-                    .setDefaultCredentialsProvider(credsProvider);
+                    .setDefaultCredentialsProvider(credsProvider)
+                    .addInterceptorLast(this);
 
             if (ignoreSslErrors) {
                 SSLConnectionSocketFactory sslsf = new SSLConnectionSocketFactory(new SSLContextBuilder().loadTrustMaterial((X509Certificate[] chain, String authType) -> true).build());
@@ -113,6 +121,15 @@ public class AuthBasic implements AnnotatedConfigurable<Void, Void>, AuthMethod,
         } catch (NoSuchAlgorithmException | KeyManagementException | KeyStoreException ex) {
             LOGGER.error("Failed to initialise basic auth.", ex);
         }
+    }
+
+    @Override
+    public void process(HttpRequest request, HttpContext context) {
+        if (StringHelper.isNullOrEmpty(authHeader)) {
+            String namePass = username + ':' + password;
+            authHeader = "Basic " + Base64.getEncoder().encodeToString(namePass.getBytes());
+        }
+        request.addHeader("Authorization", authHeader);
     }
 
 }
