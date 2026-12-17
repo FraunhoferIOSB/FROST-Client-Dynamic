@@ -26,6 +26,7 @@ import de.fraunhofer.iosb.ilt.frostclient.model.Entity;
 import de.fraunhofer.iosb.ilt.frostclient.model.EntitySet;
 import de.fraunhofer.iosb.ilt.frostclient.model.EntityType;
 import de.fraunhofer.iosb.ilt.frostclient.model.ModelRegistry;
+import de.fraunhofer.iosb.ilt.frostclient.model.property.EntityPropertyMain;
 import de.fraunhofer.iosb.ilt.frostclient.models.ext.TimeInstant;
 import de.fraunhofer.iosb.ilt.frostclient.models.ext.TimeInterval;
 import de.fraunhofer.iosb.ilt.frostclient.models.ext.TimeValue;
@@ -40,6 +41,7 @@ import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ValueDeserializer;
 import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
@@ -160,6 +162,16 @@ public class JsonReader {
             DeserializationContext dsc = mapper._deserializationContext();
             return EntitySetDeserializer.getInstance(modelRegistry, entityType)
                     .deserializeFull(parser, dsc);
+        } catch (StackOverflowError err) {
+            throw new IOException("Json is too deeply nested.");
+        }
+    }
+
+    public <P> P parseProperty(EntityPropertyMain<P> property, String value) throws IOException {
+        ValueDeserializer deserializer = property.getType().getDeserializer();
+        try (final JsonParser parser = mapper.createParser(value)) {
+            DeserializationContext dsc = mapper._deserializationContext();
+            return (P) deserializer.deserialize(parser, dsc);
         } catch (StackOverflowError err) {
             throw new IOException("Json is too deeply nested.");
         }
