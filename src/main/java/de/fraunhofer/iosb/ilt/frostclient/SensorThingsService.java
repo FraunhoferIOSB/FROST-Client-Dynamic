@@ -124,7 +124,7 @@ public class SensorThingsService {
 
     private ServiceSettings settings;
     private TokenManager tokenManager;
-    private List<RequestHook> hooks = new ArrayList<>();
+    private final List<RequestHook> hooks = new ArrayList<>();
 
     /**
      * The request timeout in MS.
@@ -663,7 +663,8 @@ public class SensorThingsService {
     }
 
     private void handleMessage(Mqtt5Publish message) {
-        for (MqttSubscription sub : mqttSubscriptions.getOrDefault(message.getTopic().toString(), Collections.emptySet())) {
+        final String topic = message.getTopic().toString();
+        for (MqttSubscription sub : mqttSubscriptions.getOrDefault(topic, Collections.emptySet())) {
             try {
                 final String payloadString = new String(message.getPayloadAsBytes(), StandardCharsets.UTF_8);
                 Entity entity = jsonReader.parseEntity(sub.getReturnType(), payloadString);
