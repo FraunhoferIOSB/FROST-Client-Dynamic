@@ -3,6 +3,7 @@
 ## Version 2.43-SNAPSHOT
 
 **Updates**
+* Changed values of open types to be POJOs instead of JsonNodes.
 
 
 ## Version 2.42

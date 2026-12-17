@@ -197,7 +197,7 @@ public class ParserUtils {
                         final String message = "Unknown field: " + fieldName + " on " + type.getName() + " expected one of: " + type.getPropertiesByName().keySet();
                         throw new UnrecognizedPropertyException(parser, message, parser.currentLocation(), TypeComplex.class, fieldName, null);
                     } else {
-                        result.setProperty(fieldName, parser.readValueAsTree());
+                        result.setProperty(fieldName, parser.readValueAs(Object.class));
                     }
                 } else {
                     deserializeProperty(parser, ctxt, property, result);
